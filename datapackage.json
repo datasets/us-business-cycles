@@ -38,7 +38,7 @@
           {
             "name": "peak_month",
             "type": "string",
-            "description": "Month of the business cycle peak (start of the recession), YYYY-MM; blank for the first row, which has only a trough."
+            "description": "Month of the business cycle peak, YYYY-MM (the recession starts the following month); blank for the first row, which has only a trough."
           },
           {
             "name": "peak_quarter",
