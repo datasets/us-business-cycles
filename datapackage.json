@@ -1,0 +1,183 @@
+{
+  "name": "us-business-cycles",
+  "title": "US Recessions and Expansions since 1854 (NBER)",
+  "description": "US recessions have become shorter and expansions longer: since 1945 the average recession has lasted 10 months and the average expansion 64, against 22 and 27 months before 1919. Every US business cycle peak and trough dated by the NBER Business Cycle Dating Committee since 1854, 34 recessions in all, with the length of each contraction and expansion.",
+  "licenses": [
+    {
+      "name": "other-pd",
+      "path": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions",
+      "title": "Dates of business cycle turning points are facts, not subject to copyright; NBER asks to be cited as the source (NBER Business Cycle Dating Committee)"
+    }
+  ],
+  "sources": [
+    {
+      "title": "National Bureau of Economic Research, US Business Cycle Expansions and Contractions (Business Cycle Dating Committee chronology)",
+      "path": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions"
+    },
+    {
+      "title": "NBER chronology spreadsheet",
+      "path": "https://www.nber.org/sites/default/files/2023-03/BCDC_spreadsheet_for_website.xlsx"
+    }
+  ],
+  "upkeep": {
+    "mode": "frozen",
+    "snapshot": "2026-12-19"
+  },
+  "resources": [
+    {
+      "name": "business-cycles",
+      "path": "data/business-cycles.csv",
+      "title": "US business cycle peaks and troughs since 1854",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "trough_month"
+        ],
+        "fields": [
+          {
+            "name": "peak_month",
+            "type": "string",
+            "description": "Month of the business cycle peak (start of the recession), YYYY-MM; blank for the first row, which has only a trough."
+          },
+          {
+            "name": "peak_quarter",
+            "type": "string",
+            "description": "Quarter of the peak, YYYY-Qn (NBER dates quarters separately, so it can differ from the month's quarter)."
+          },
+          {
+            "name": "trough_month",
+            "type": "string",
+            "description": "Month of the trough (end of the recession), YYYY-MM."
+          },
+          {
+            "name": "trough_quarter",
+            "type": "string",
+            "description": "Quarter of the trough, YYYY-Qn."
+          },
+          {
+            "name": "contraction_months",
+            "type": "integer",
+            "description": "Length of the recession, peak to trough, months."
+          },
+          {
+            "name": "expansion_months",
+            "type": "integer",
+            "description": "Length of the expansion that led up to this peak, from the previous trough, months."
+          },
+          {
+            "name": "cycle_trough_to_trough_months",
+            "type": "integer",
+            "description": "Length of the cycle, previous trough to this trough, months."
+          },
+          {
+            "name": "cycle_peak_to_peak_months",
+            "type": "integer",
+            "description": "Length of the cycle, previous peak to this peak, months."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "cycles",
+      "title": "US recessions have got shorter and expansions longer since 1945",
+      "description": "Length of each US recession (below the line) and of the expansion before it (above the line), months, by the year of the business cycle peak, 1857-2020 (NBER Business Cycle Dating Committee).",
+      "resources": [
+        "business-cycles"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "filter": "datum.peak_month != null && datum.peak_month !== ''"
+          },
+          {
+            "calculate": "utcyear(toDate(datum.peak_month + '-01'))",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.expansion_months)",
+            "as": "Expansion"
+          },
+          {
+            "calculate": "-toNumber(datum.contraction_months)",
+            "as": "Recession"
+          },
+          {
+            "fold": [
+              "Expansion",
+              "Recession"
+            ],
+            "as": [
+              "Phase",
+              "months"
+            ]
+          }
+        ],
+        "mark": {
+          "type": "bar",
+          "width": 5
+        },
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "scale": {
+              "domainMin": 1850,
+              "nice": false
+            },
+            "axis": {
+              "title": "Year of the peak",
+              "format": "d",
+              "tickCount": 9
+            }
+          },
+          "y": {
+            "field": "months",
+            "type": "quantitative",
+            "axis": {
+              "title": "Months (recessions below zero)"
+            }
+          },
+          "color": {
+            "field": "Phase",
+            "type": "nominal",
+            "title": null,
+            "scale": {
+              "domain": [
+                "Expansion",
+                "Recession"
+              ],
+              "range": [
+                "#8b929d",
+                "#b91c1c"
+              ]
+            }
+          },
+          "tooltip": [
+            {
+              "field": "peak_month",
+              "title": "Peak"
+            },
+            {
+              "field": "trough_month",
+              "title": "Trough"
+            },
+            {
+              "field": "contraction_months",
+              "title": "Recession (months)"
+            },
+            {
+              "field": "expansion_months",
+              "title": "Expansion before (months)"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
